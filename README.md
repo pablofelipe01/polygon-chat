@@ -1,17 +1,60 @@
-# React + Vite
+# Polygon Chat
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Chat wallet-to-wallet on-chain sobre la red Polygon. Los mensajes se envian como datos (`data`) en transacciones con 0 POL.
 
-Currently, two official plugins are available:
+## Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- React + Vite
+- RainbowKit (UI de conexion)
+- wagmi + viem (interaccion con blockchain)
+- Phantom Wallet
 
-## React Compiler
+## Requisitos
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Node.js 18+
+- Extension de Phantom instalada en el navegador
+- (Opcional) WalletConnect Project ID — obtenerlo en https://cloud.walletconnect.com
 
-## Expanding the ESLint configuration
+## Instalacion
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
-# polygon-chat
+```bash
+git clone git@github.com:pablofelipe01/polygon-chat.git
+cd polygon-chat
+npm install
+```
+
+## Configuracion
+
+Crear un archivo `.env` en la raiz del proyecto:
+
+```
+VITE_WALLETCONNECT_PROJECT_ID=tu_project_id_aqui
+```
+
+> Sin el Project ID la app funciona igual si Phantom esta instalado como extension del navegador.
+
+## Uso
+
+```bash
+npm run dev
+```
+
+1. Abre `http://localhost:5173` en el navegador
+2. Conecta tu wallet Phantom con el boton superior
+3. Escribe la direccion de la wallet destino en el campo "Para:"
+4. Escribe un mensaje y presiona Enter o click en "Enviar"
+5. Confirma la transaccion en Phantom (costo: solo gas, 0 POL de valor)
+6. El mensaje queda registrado on-chain — cada burbuja tiene un link a Polygonscan
+
+## Estructura del proyecto
+
+```
+src/
+  main.jsx      # Providers (Wagmi, QueryClient, RainbowKit)
+  wagmi.js      # Configuracion de chains (Polygon) y wallets (Phantom)
+  App.jsx       # UI del chat y logica de envio de mensajes
+```
+
+## Como funciona
+
+Cada mensaje se codifica como hexadecimal UTF-8 y se envia en el campo `data` de una transaccion con `value: 0`. El destinatario puede ver el mensaje decodificando el input data de la transaccion en Polygonscan.
